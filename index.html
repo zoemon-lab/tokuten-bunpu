@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'none'; form-action 'none'">
+<title>トクテンブンプ｜テストの点を貼りつけるだけで、平均・中央値・最頻値・標準偏差・四分位・偏差値、度数分布表・ヒストグラム・箱ひげ図を一度に。クラスどうしの比較もすぐ</title>
+<meta name="description" content="クラスごとに点を貼りつけ（1行1人、空欄・欠は除く）。平均・中央値・最頻値・範囲・標準偏差・四分位（第1・第3四分位、教科書と同じ「半分に分けて中央値」の方法）・四分位範囲・満点比の平均を計算。階級の幅を選んで度数分布表（度数・相対度数・累積度数・累積相対度数）とヒストグラム・度数折れ線、箱ひげ図、偏差値の一覧（点ごと）を表示。複数クラスを重ねて比較（箱ひげ図をならべる・平均の差）。得点帯ごとの人数、平均±1SDの範囲の割合。印刷・CSV。">
+<meta name="theme-color" content="#0369a1">
+<meta property="og:title" content="トクテンブンプ｜テストの点を貼りつけるだけで、平均・中央値・最頻値・標準偏差・四分位・偏差値、度数分布表・ヒストグラム・箱ひげ図を一度に。クラスどうしの比較もすぐ">
+<meta property="og:type" content="website">
+<meta property="og:description" content="クラスごとに点を貼りつけ（1行1人、空欄・欠は除く）。平均・中央値・最頻値・範囲・標準偏差・四分位（第1・第3四分位、教科書と同じ「半分に分けて中央値」の方法）・四分位範囲・満点比の平均を計算。階級の幅を選んで度数分布表（度数・相対度数・累積度数・累積相対度数）とヒストグラム・度数折れ線、箱ひげ図、偏差値の一覧（点ごと）を表示。複数クラスを重ねて比較（箱ひげ図をならべる・平均の差）。得点帯ごとの人数、平均±1SDの範囲の割合。印刷・CSV。">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="トクテンブンプ">
+<style id="pagecss">@page{size:A4 portrait;margin:10mm}</style>
+<style>
+:root{--a:#0369a1}
+:root{
+  --bg:#f4f6f8; --card:#fff; --text:#1f2a30; --muted:#67757d; --line:#e0e6ea; --line2:#bccad2;
+  --a3:color-mix(in srgb,var(--a) 13%,#fff); --a2:color-mix(in srgb,var(--a) 78%,#000);
+  --r:#e0453a; --b:#2f6fd6; --o:#f08a24; --g:#22a06b;
+  --shadow:0 6px 24px rgba(20,40,60,.08); --rad:18px;
+  --font:ui-rounded,"Hiragino Maru Gothic ProN","Hiragino Sans","Zen Maru Gothic","Yu Gothic UI","Meiryo",sans-serif;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#0f1417;--card:#181f23;--text:#e5ecef;--muted:#98a6ad;--line:#2a3439;--line2:#45535a;
+    --a3:color-mix(in srgb,var(--a) 22%,#181f23);--a2:color-mix(in srgb,var(--a) 60%,#fff);--shadow:0 6px 24px rgba(0,0,0,.4)}
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--text);font-family:var(--font);font-size:15px;line-height:1.55}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+.hide{display:none!important}
+.wrap{max-width:1200px;margin:0 auto;padding:10px 14px calc(60px + env(safe-area-inset-bottom))}
+header.top{display:flex;align-items:center;gap:10px;padding:6px 2px 10px;flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:9px;font-weight:800;font-size:21px;cursor:pointer}
+.logo .ic{width:40px;height:40px;border-radius:12px;background:var(--a);color:#fff;display:grid;place-items:center;font-size:22px;font-weight:900;flex:none;font-family:"Hiragino Sans",sans-serif}
+.logo small{display:block;font-size:11.5px;color:var(--muted);font-weight:700}
+.hdr-r{margin-left:auto;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+nav.tabs{display:flex;gap:6px;margin:0 0 14px;overflow-x:auto;padding-bottom:2px}
+nav.tabs button{flex:none;padding:9px 15px;border-radius:999px;font-weight:800;background:var(--card);border:2px solid var(--line);color:var(--muted)}
+nav.tabs button.on{background:var(--a);border-color:var(--a);color:#fff}
+.card{background:var(--card);border-radius:var(--rad);box-shadow:var(--shadow);padding:16px 18px;margin:0 0 14px;border:1px solid var(--line)}
+.card h2{font-size:17px;margin:0 0 10px;display:flex;align-items:center;gap:4px 10px;flex-wrap:wrap}
+.card h2 .sub{font-size:12.5px;color:var(--muted);font-weight:700}
+.card h2 .r{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap}
+.card h3{font-size:15px;margin:14px 0 6px}
+.muted{color:var(--muted)}.small{font-size:13px}.b{font-weight:800}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.lbl{font-weight:800;font-size:13.5px;margin:14px 0 6px}
+.lbl:first-child{margin-top:0}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:9px 16px;border-radius:999px;font-weight:800;background:var(--a3);color:var(--a2);white-space:nowrap;transition:transform .12s}
+.btn:active{transform:scale(.96)}
+.btn.main{background:var(--a);color:#fff;box-shadow:0 8px 20px color-mix(in srgb,var(--a) 30%,transparent)}
+.btn.ghost{background:transparent;border:2px solid var(--line);color:var(--text)}
+.btn.sm{padding:6px 12px;font-size:13.5px}
+.btn.warn{background:var(--r);color:#fff}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{display:inline-flex;align-items:center;gap:4px;padding:5px 12px;border-radius:999px;background:var(--bg);font-size:14px;font-weight:800;border:2px solid var(--line);white-space:nowrap}
+.chip.on{background:var(--a);border-color:var(--a);color:#fff}
+.chip.sm{padding:3px 9px;font-size:12.5px}
+.seg{display:inline-flex;background:var(--bg);border-radius:12px;padding:3px;gap:2px;flex-wrap:wrap;border:1px solid var(--line)}
+.seg button{padding:6px 11px;border-radius:9px;font-weight:800;font-size:13.5px;color:var(--muted)}
+.seg button.on{background:var(--card);color:var(--a2);box-shadow:0 1px 4px rgba(0,0,0,.12)}
+.inp{border:2px solid var(--line);border-radius:11px;padding:7px 10px;background:var(--card);min-width:0}
+.inp:focus{outline:none;border-color:var(--a)}
+.w100{width:100%}.w4{width:4.5em}.w6{width:6.5em}.w9{width:9.5em}.w12{width:13em}.w16{width:17em}
+input[type=date].inp{width:10.2em;padding:6px 6px}
+input[type=time].inp{width:7em;padding:6px 6px}
+textarea.inp{width:100%;min-height:110px;resize:vertical;line-height:1.6}
+.fld{display:block;margin:0 0 10px}
+.fld>span{display:block;font-weight:800;font-size:13px;margin-bottom:4px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:0 16px}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:0 14px}
+.ck{display:inline-flex;align-items:center;gap:5px;font-weight:700;font-size:14px;cursor:pointer;white-space:nowrap}
+.ck input{width:18px;height:18px;accent-color:var(--a)}
+.xbtn{width:30px;height:30px;border-radius:50%;color:var(--muted);font-weight:900;flex:none}
+.xbtn:hover{background:#ffe3e7;color:var(--r)}
+.note{background:var(--a3);border-radius:14px;padding:10px 14px;font-size:14px;font-weight:700;margin:0 0 12px}
+.warnbox{background:#fff3e0;color:#8a4b00;border-radius:14px;padding:10px 14px;font-size:14px;font-weight:700;margin:0 0 12px}
+@media (prefers-color-scheme:dark){.warnbox{background:#3a2a12;color:#ffcf8a}}
+.badge{display:inline-block;font-size:11.5px;font-weight:800;border-radius:6px;padding:1px 6px;background:var(--bg);border:1px solid var(--line);color:var(--muted)}
+.badge.on{background:var(--a3);color:var(--a2);border-color:transparent}
+.tblw{overflow-x:auto;border-radius:12px;border:1px solid var(--line)}
+table.t{border-collapse:collapse;width:100%;background:var(--card)}
+.t th,.t td{border:1px solid var(--line);padding:5px 8px;font-size:14px;vertical-align:middle}
+.t th{background:var(--bg);font-size:13px;text-align:left}
+.t td.n,.t th.n{text-align:center}
+.t input.inp{padding:4px 6px;border-radius:8px}
+.empty{padding:28px 10px;text-align:center;color:var(--muted);font-weight:700}
+.stat{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin:0 0 14px}
+.stat>div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 14px}
+.stat b{display:block;font-size:24px;line-height:1.2}
+.stat span{font-size:12.5px;color:var(--muted);font-weight:800}
+footer{margin-top:20px;text-align:center}
+dialog{border:0;border-radius:20px;padding:0;max-width:min(640px,94vw);width:100%;background:var(--card);color:var(--text);box-shadow:0 20px 60px rgba(0,0,0,.3)}
+dialog::backdrop{background:rgba(10,20,30,.45)}
+.dlg-h{padding:14px 18px;font-weight:900;font-size:17px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:8px}
+.dlg-b{padding:14px 18px;max-height:70vh;overflow:auto}
+.dlg-f{padding:12px 18px;border-top:1px solid var(--line);display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+#toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translate(-50%,120px);background:#1f2a30;color:#fff;padding:10px 18px;border-radius:999px;font-weight:800;transition:transform .25s;z-index:99;display:flex;gap:10px;align-items:center;max-width:92vw}
+#toast.on{transform:translate(-50%,0)}
+#toast button{color:#9ee7ff;font-weight:900}
+#print{display:none}
+@media print{
+  body{background:#fff}
+  .wrap,dialog,#toast{display:none!important}
+  #print{display:block;color:#000;font-family:"Hiragino Sans","Yu Gothic","Meiryo",sans-serif}
+}
+@media (max-width:560px){.card{padding:14px 12px}.logo{font-size:19px}}
+
+/* ===== このアプリ ===== */
+table.t{border-collapse:collapse;font-size:13px}table.t th,table.t td{border:1px solid var(--line);padding:3px 8px;text-align:right}table.t th{background:#f8fafc}
+.kpi{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px}.kpi div{background:#fff;border:1px solid var(--line);border-radius:12px;padding:8px 10px}.kpi span{font-size:12px;color:#64748b}.kpi b{display:block;font-size:22px}
+.cl{display:inline-flex;align-items:center;gap:4px;border:1px solid var(--line);border-radius:999px;padding:3px 10px;margin:2px;cursor:pointer;background:#fff}
+.cl.on{border-color:var(--a);background:#e0f2fe}
+.dot{width:12px;height:12px;border-radius:50%;display:inline-block}
+svg text{font-family:inherit}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="logo" id="logo"><div class="ic">📊</div><div>トクテンブンプ<small>得点の分布と統計</small></div></div>
+    <div class="hdr-r" id="hdrR"></div>
+  </header>
+  <nav class="tabs" id="tabs"></nav>
+  <main id="main"></main>
+  <footer class="small muted">データはこの端末（ブラウザ）の中だけに保存され、どこにも送信されません。ときどき「バックアップ」から書き出しを。</footer>
+</div>
+<div id="print"></div>
+<dialog id="dlg"></dialog>
+<div id="toast"><span id="toastMsg"></span><button id="toastBtn" class="hide"></button></div>
+<script>
+'use strict';
+/* ===== 共通の道具（_app-shell/base.js から入れたもの） ===== */
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Math.random().toString(36).slice(2,9)+Date.now().toString(36).slice(-3);
+const clone=o=>JSON.parse(JSON.stringify(o));
+const sum=a=>a.reduce((x,y)=>x+(+y||0),0);
+const pad2=n=>String(n).padStart(2,'0');
+const WD='日月火水木金土';
+const ymd=d=>`${d.getFullYear()}-${pad2(d.getMonth()+1)}-${pad2(d.getDate())}`;
+const parseD=s=>{const [y,m,d]=String(s).split('-').map(Number);return new Date(y,(m||1)-1,d||1)};
+const jpD=s=>{if(!s)return '';const d=parseD(s);return `${d.getMonth()+1}/${d.getDate()}(${WD[d.getDay()]})`};
+let toastT;
+function toast(msg,btn,fn){const t=$('#toast');$('#toastMsg').textContent=msg;const b=$('#toastBtn');
+  if(btn){b.textContent=btn;b.classList.remove('hide');b.onclick=()=>{t.classList.remove('on');fn&&fn()}}else b.classList.add('hide');
+  t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),btn?6000:2200)}
+function download(name,text,type='application/json'){const blob=text instanceof Blob?text:new Blob([text],{type:type+';charset=utf-8'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();
+  setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
+function csvCell(v){v=String(v??'');return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}
+function downloadCSV(name,rows){download(name,'﻿'+rows.map(r=>r.map(csvCell).join(',')).join('\r\n'),'text/csv')}
+function pickFile(accept){return new Promise(res=>{const i=document.createElement('input');i.type='file';i.accept=accept||'';
+  i.onchange=()=>{const f=i.files[0];if(!f)return res(null);const r=new FileReader();r.onload=()=>res({name:f.name,text:r.result});r.readAsText(f)};i.click()})}
+/* ダイアログ：html を出して、ボタンの data-v を返す */
+function dialogOpen(title,body,buttons=[['閉じる','ghost','close']],onOpen){
+  return new Promise(res=>{const d=$('#dlg');
+    d.innerHTML=`<div class="dlg-h">${title}</div><div class="dlg-b">${body}</div><div class="dlg-f">${buttons.map(([t,c,v])=>`<button class="btn ${c}" data-v="${v}">${t}</button>`).join('')}</div>`;
+    d.onclick=e=>{const b=e.target.closest('[data-v]');if(b&&b.parentElement.classList.contains('dlg-f')){const bi=[...b.parentElement.children].indexOf(b);const v=buttons[bi]&&buttons[bi][2]!==undefined?buttons[bi][2]:b.dataset.v;const data={};$$('[name]',d).forEach(el=>data[el.name]=el.type==='checkbox'?el.checked:el.value);d.close();res({v,data})}};
+    d.oncancel=()=>res({v:'close',data:{}});
+    d.showModal();onOpen&&onOpen(d)})}
+async function confirmBox(msg,ok='OK',cls='main'){const r=await dialogOpen('確認',`<div style="white-space:pre-wrap;font-weight:700">${esc(msg)}</div>`,[['やめる','ghost','no'],[ok,cls,'yes']]);return r.v==='yes'}
+/* 印刷：#print に html を入れて印刷 */
+function printHTML(html,page='A4 portrait',margin='10mm'){
+  $('#print').innerHTML=html;let st=$('#pagecss');if(!st){st=document.createElement('style');st.id='pagecss';document.head.appendChild(st)}
+  st.textContent=`@page{size:${page};margin:${margin}}`;setTimeout(()=>window.print(),80)}
+/* 名簿の貼り付けを1行1人に（番号・タブ・カンマ区切りでもOK） */
+function parseRoster(text){return String(text||'').split(/\r?\n/).map(l=>l.trim()).filter(Boolean).map((l,i)=>{
+  const cells=l.split(/\t|,|，/).map(s=>s.trim()).filter(Boolean);let no='',name=cells[0]||'';
+  if(cells.length>=2&&/^\d+$/.test(cells[0])){no=cells[0];name=cells[1]}else{const m=l.match(/^(\d+)[\s.．、:：]+(.+)$/);if(m){no=m[1];name=m[2].trim()}}
+  return {no:no||String(i+1),name}}).filter(r=>r.name)}
+function registerSW(){if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{})}
+
+/* ===== このアプリ ===== */
+const KEY='tokuten-bunpu.v1';
+const COL=['#0369a1','#dc2626','#16a34a','#d97706','#7c3aed','#db2777','#0891b2','#4b5563'];
+function defaults(){return {v:1,tab:'one',full:100,width:10,sets:[],cur:null,cmp:[]}}
+let S=defaults();try{const j=JSON.parse(localStorage.getItem(KEY)||'null');if(j&&j.v===1)S={...defaults(),...j}}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+const D=()=>S.sets.find(x=>x.id===S.cur);
+function nums(set){return String(set.text||'').split(/[\n,\t]+/).map(s=>s.trim().normalize('NFKC')).filter(s=>s!==''&&!isNaN(+s)).map(Number)}
+function median(a){const n=a.length;if(!n)return NaN;const s=[...a].sort((x,y)=>x-y);return n%2?s[(n-1)/2]:(s[n/2-1]+s[n/2])/2}
+function stats(a){const n=a.length;if(!n)return null;const s=[...a].sort((x,y)=>x-y);const mean=a.reduce((p,q)=>p+q,0)/n;const sd=Math.sqrt(a.reduce((p,q)=>p+(q-mean)**2,0)/n);const h=Math.floor(n/2);const lo=s.slice(0,h),hi=s.slice(n%2?h+1:h);const q1=n>1?median(lo):s[0],q3=n>1?median(hi):s[0];const cnt={};a.forEach(x=>cnt[x]=(cnt[x]||0)+1);const mc=Math.max(...Object.values(cnt));const modes=Object.keys(cnt).filter(k=>cnt[k]===mc).map(Number).sort((x,y)=>x-y);return {n,mean,sd,min:s[0],max:s[n-1],med:median(s),q1,q3,iqr:q3-q1,range:s[n-1]-s[0],modes:mc>1?modes:[],s}}
+const r1=x=>Math.round(x*10)/10,r2=x=>Math.round(x*100)/100;
+function hensa(x,st){return st.sd?50+10*(x-st.mean)/st.sd:50}
+function bins(a){const w=+S.width||10,F=+S.full||100;const k=Math.max(1,Math.ceil(F/w-1e-9));const out=[];for(let i=0;i<k;i++){const lo=i*w,hi=Math.min(F,(i+1)*w);out.push({lo,hi,last:i===k-1,c:a.filter(x=>x>=lo&&(i===k-1?x<=F:x<(i+1)*w)).length})}return out}
+// ===== 図 =====
+function histSVG(a,col){const b=bins(a);const W=560,H=260,L=40,B=30,T=14;const mx=Math.max(1,...b.map(x=>x.c));const bw=(W-L-10)/b.length;const y=c=>H-B-(H-B-T)*c/mx;let g='';for(let k=0;k<=mx;k+=Math.max(1,Math.ceil(mx/6)))g+=`<line x1="${L}" x2="${W-10}" y1="${y(k)}" y2="${y(k)}" stroke="#e5e7eb"/><text x="${L-5}" y="${y(k)+4}" font-size="11" text-anchor="end">${k}</text>`;
+ b.forEach((x,i)=>{g+=`<rect x="${L+i*bw}" y="${y(x.c)}" width="${bw}" height="${H-B-y(x.c)}" fill="${col}" fill-opacity=".75" stroke="#fff"/>${x.c?`<text x="${L+i*bw+bw/2}" y="${y(x.c)-3}" font-size="11" text-anchor="middle">${x.c}</text>`:''}<text x="${L+i*bw}" y="${H-B+14}" font-size="10" text-anchor="middle">${x.lo}</text>`});g+=`<text x="${W-10}" y="${H-B+14}" font-size="10" text-anchor="middle">${S.full}</text>`;
+ const pts=[[L-bw/2,0],...b.map((x,i)=>[L+i*bw+bw/2,x.c]),[L+b.length*bw+bw/2,0]].map(([px,c])=>`${Math.max(L,Math.min(W-10,px))},${y(c)}`).join(' ');g+=`<polyline points="${pts}" fill="none" stroke="#111" stroke-width="1.5"/>`;
+ g+=`<text x="${L}" y="${T-2}" font-size="11">（人）</text><text x="${W-10}" y="${H-4}" font-size="11" text-anchor="end">（点）</text>`;return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;max-width:${W}px">${g}</svg>`}
+function boxSVG(list){const W=560,rowH=46,L=90,R=20,H=list.length*rowH+34;const F=+S.full||100;const x=v=>L+(W-L-R)*v/F;let g='';for(let v=0;v<=F;v+=F/10){g+=`<line x1="${x(v)}" x2="${x(v)}" y1="6" y2="${H-24}" stroke="#eef2f7"/><text x="${x(v)}" y="${H-8}" font-size="10" text-anchor="middle">${r1(v)}</text>`}
+ list.forEach(({name,st,col},i)=>{const cy=14+i*rowH+rowH/2-6;if(!st)return;g+=`<text x="${L-8}" y="${cy+4}" font-size="12" text-anchor="end">${esc(name)}</text><line x1="${x(st.min)}" x2="${x(st.q1)}" y1="${cy}" y2="${cy}" stroke="${col}" stroke-width="2"/><line x1="${x(st.q3)}" x2="${x(st.max)}" y1="${cy}" y2="${cy}" stroke="${col}" stroke-width="2"/><line x1="${x(st.min)}" x2="${x(st.min)}" y1="${cy-8}" y2="${cy+8}" stroke="${col}" stroke-width="2"/><line x1="${x(st.max)}" x2="${x(st.max)}" y1="${cy-8}" y2="${cy+8}" stroke="${col}" stroke-width="2"/><rect x="${x(st.q1)}" y="${cy-13}" width="${Math.max(1,x(st.q3)-x(st.q1))}" height="26" fill="${col}" fill-opacity=".18" stroke="${col}" stroke-width="2"/><line x1="${x(st.med)}" x2="${x(st.med)}" y1="${cy-13}" y2="${cy+13}" stroke="${col}" stroke-width="3"/><text x="${x(st.mean)}" y="${cy+5}" font-size="14" text-anchor="middle" fill="${col}">+</text>`});return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;max-width:${W}px">${g}</svg><div class="small muted">箱＝第1〜第3四分位、太線＝中央値、＋＝平均、ひげ＝最小〜最大</div>`}
+// ===== 画面 =====
+function vOne(){const d=D();const a=d?nums(d):[];const st=stats(a);
+ $('#main').innerHTML=`<div class="card"><div class="row"><select class="inp" id="cur" style="width:auto;font-weight:800">${S.sets.map(x=>`<option value="${x.id}" ${x.id===S.cur?'selected':''}>${esc(x.name)}</option>`).join('')||'<option>（なし）</option>'}</select><button class="btn" data-act="newSet">＋ クラス・テスト</button>${d?'<button class="btn ghost" data-act="delSet">消す</button>':''}<span class="sep"></span><span>満点</span><input class="inp" type="number" id="full" value="${S.full}" style="width:70px"><span>階級の幅</span><select class="inp" id="width" style="width:auto">${[5,10,20,25].map(w=>`<option ${S.width==w?'selected':''}>${w}</option>`).join('')}</select><button class="btn ghost" data-act="demo">例</button></div></div>
+ ${d?`<div class="two" style="display:grid;grid-template-columns:minmax(0,.55fr) minmax(0,1.45fr);gap:14px"><div class="card"><div class="fld"><span>名前</span><input class="inp" id="dname" value="${esc(d.name)}"></div><div class="fld"><span>得点（1行に1人。Excelの列を貼りつけOK）</span><textarea class="inp w100" id="dtext" style="min-height:330px;font-family:monospace">${esc(d.text||'')}</textarea></div><button class="btn main" data-act="apply">計算する</button></div>
+ <div>${st?`<div class="card"><div class="kpi">${[['人数',st.n],['平均',r1(st.mean)],['中央値',st.med],['最頻値',st.modes.length?st.modes.join('・'):'なし'],['最大',st.max],['最小',st.min],['範囲',st.range],['標準偏差',r1(st.sd)],['第1四分位',st.q1],['第3四分位',st.q3],['四分位範囲',st.iqr],['平均±1SDの人',Math.round(a.filter(x=>Math.abs(x-st.mean)<=st.sd).length/st.n*100)+'%']].map(([k,v])=>`<div><span>${k}</span><b>${v}</b></div>`).join('')}</div></div>
+ <div class="card"><h3 style="margin-top:0">ヒストグラム・度数折れ線</h3>${histSVG(a,COL[0])}</div><div class="card"><h3 style="margin-top:0">箱ひげ図</h3>${boxSVG([{name:d.name,st,col:COL[0]}])}</div>
+ <div class="card" style="overflow:auto"><h3 style="margin-top:0">度数分布表</h3>${freqTable(a)}</div>
+ <div class="card" style="overflow:auto"><h3 style="margin-top:0">点数ごとの偏差値</h3>${(()=>{const u=[...new Set(st.s)].sort((x,y)=>y-x);return `<table class="t"><tr><th>点</th>${u.map(v=>`<td>${v}</td>`).join('')}</tr><tr><th>偏差値</th>${u.map(v=>`<td>${r1(hensa(v,st))}</td>`).join('')}</tr><tr><th>人数</th>${u.map(v=>`<td>${a.filter(x=>x===v).length}</td>`).join('')}</tr><tr><th>順位</th>${u.map(v=>`<td>${a.filter(x=>x>v).length+1}</td>`).join('')}</tr></table>`})()}</div>
+ <div class="card row"><button class="btn" data-act="print">印刷</button><button class="btn ghost" data-act="csv">度数分布をCSV</button></div>`:'<div class="card muted">左に得点を貼りつけて「計算する」。</div>'}</div></div>`:''}`}
+function freqTable(a){const b=bins(a);const n=a.length;let cum=0;return `<table class="t"><tr><th>階級（点）</th><th>階級値</th><th>度数（人）</th><th>相対度数</th><th>累積度数</th><th>累積相対度数</th></tr>${[...b].reverse().map(x=>x).reverse().map(x=>{cum+=x.c;return `<tr><td>${x.lo} 以上 ${x.last?x.hi+' 以下':x.hi+' 未満'}</td><td>${r1((x.lo+x.hi)/2)}</td><td>${x.c}</td><td>${n?r2(x.c/n).toFixed(2):''}</td><td>${cum}</td><td>${n?r2(cum/n).toFixed(2):''}</td></tr>`}).join('')}<tr><th>計</th><td></td><td>${n}</td><td>1.00</td><td></td><td></td></tr></table>`}
+function vCmp(){const sel=S.sets.filter(x=>S.cmp.includes(x.id));const list=sel.map((x,i)=>({name:x.name,st:stats(nums(x)),col:COL[i%COL.length],a:nums(x)}));
+ $('#main').innerHTML=`<div class="card"><div>${S.sets.map(x=>`<span class="cl ${S.cmp.includes(x.id)?'on':''}" data-cmp="${x.id}">${esc(x.name)}</span>`).join('')||'<span class="muted">クラスを登録してください</span>'}</div><p class="small muted">くらべるクラスをタップ</p></div>
+ ${list.length?`<div class="card"><h3 style="margin-top:0">箱ひげ図をならべる</h3>${boxSVG(list)}</div><div class="card" style="overflow:auto"><table class="t"><tr><th></th>${list.map(x=>`<th><span class="dot" style="background:${x.col}"></span> ${esc(x.name)}</th>`).join('')}</tr>${[['人数','n'],['平均','mean'],['中央値','med'],['標準偏差','sd'],['最大','max'],['最小','min'],['第1四分位','q1'],['第3四分位','q3'],['四分位範囲','iqr']].map(([n,k])=>`<tr><th>${n}</th>${list.map(x=>`<td>${x.st?r1(x.st[k]):''}</td>`).join('')}</tr>`).join('')}</table></div>
+ <div class="card"><h3 style="margin-top:0">相対度数の度数折れ線（人数がちがっても比べられる）</h3>${polySVG(list)}</div>`:''}`}
+function polySVG(list){const W=560,H=240,L=40,B=28,T=12;const b0=bins([]);const bw=(W-L-10)/b0.length;let mx=.05;const rel=list.map(x=>bins(x.a).map(b=>x.a.length?b.c/x.a.length:0));rel.forEach(r=>r.forEach(v=>mx=Math.max(mx,v)));const y=v=>H-B-(H-B-T)*v/mx;let g='';for(let k=0;k<=mx+1e-9;k+=.1)g+=`<line x1="${L}" x2="${W-10}" y1="${y(k)}" y2="${y(k)}" stroke="#e5e7eb"/><text x="${L-5}" y="${y(k)+4}" font-size="10" text-anchor="end">${k.toFixed(1)}</text>`;b0.forEach((x,i)=>g+=`<text x="${L+i*bw}" y="${H-B+14}" font-size="10" text-anchor="middle">${x.lo}</text>`);
+ rel.forEach((r,j)=>{g+=`<polyline points="${r.map((v,i)=>`${L+i*bw+bw/2},${y(v)}`).join(' ')}" fill="none" stroke="${list[j].col}" stroke-width="2.5"/>`+r.map((v,i)=>`<circle cx="${L+i*bw+bw/2}" cy="${y(v)}" r="3" fill="${list[j].col}"/>`).join('')});return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;max-width:${W}px">${g}</svg>`}
+function render(){$('#tabs').innerHTML=[['one','1つのクラス'],['cmp','くらべる']].map(([k,n])=>`<button class="${S.tab===k?'on':''}" data-tab="${k}">${n}</button>`).join('');({one:vOne,cmp:vCmp})[S.tab]()}
+const ACT={newSet(){const d={id:uid(),name:'クラス'+(S.sets.length+1),text:''};S.sets.push(d);S.cur=d.id;S.cmp.push(d.id);save();render()},
+ async delSet(){if(await confirmBox('消しますか？','消す','warn')){S.sets=S.sets.filter(x=>x.id!==S.cur);S.cmp=S.cmp.filter(x=>x!==S.cur);S.cur=S.sets[0]?.id||null;save();render()}},
+ apply(){const d=D();d.text=$('#dtext').value;d.name=$('#dname').value;save();render()},
+ demo(){let seed=11;const rnd=()=>{seed=(seed*16807)%2147483647;return seed/2147483647};const g=(m,s,n)=>Array.from({length:n},()=>{let u=0;for(let i=0;i<6;i++)u+=rnd();return Math.max(0,Math.min(100,Math.round(m+s*(u-3)/0.707)))});[['1組',64,16,32],['2組',58,21,31],['3組',67,12,33]].forEach(([n,m,s,k])=>{const d={id:uid(),name:n,text:g(m,s,k).join('\n')};S.sets.push(d);S.cmp.push(d.id)});S.cur=S.sets[0].id;save();render()},
+ print(){const d=D();const a=nums(d);const st=stats(a);printHTML(`<h2>${esc(d.name)}　得点の分布（満点${S.full}）</h2><p>人数 ${st.n}　平均 ${r1(st.mean)}　中央値 ${st.med}　最頻値 ${st.modes.join('・')||'なし'}　標準偏差 ${r1(st.sd)}　最大 ${st.max}　最小 ${st.min}　四分位 ${st.q1} / ${st.q3}</p>${histSVG(a,'#555')}${boxSVG([{name:d.name,st,col:'#333'}])}${freqTable(a)}`,'A4 portrait','12mm')},
+ csv(){const d=D();const a=nums(d);let cum=0;downloadCSV(d.name+'_度数分布.csv',[['階級','度数','相対度数','累積度数'],...bins(a).map(x=>{cum+=x.c;return [x.lo+'〜'+x.hi,x.c,r2(x.c/a.length),cum]})])}};
+document.addEventListener('click',e=>{const t=e.target;let el;if(el=t.closest('[data-tab]')){S.tab=el.dataset.tab;save();render();return}if(el=t.closest('[data-cmp]')){const id=el.dataset.cmp;S.cmp=S.cmp.includes(id)?S.cmp.filter(x=>x!==id):[...S.cmp,id];save();render();return}if(el=t.closest('[data-act]'))ACT[el.dataset.act]?.()});
+document.addEventListener('change',e=>{const t=e.target;if(t.id==='cur'){S.cur=t.value;save();render()}if(t.id==='full'){S.full=+t.value||100;save();render()}if(t.id==='width'){S.width=+t.value;save();render()}});
+if(!S.cur&&S.sets[0])S.cur=S.sets[0].id;render();registerSW();
+
+/* バックアップ（このアプリのデータだけを書き出し・読みこみ） */
+(function(){const ft=document.querySelector('footer');if(!ft||ft.querySelector('.bk-btn'))return;
+const seg=location.pathname.split('/').filter(s=>s&&!/\.html?$/.test(s));const slug=decodeURIComponent(seg[seg.length-1]||'app');
+const mine=k=>k===slug||k.startsWith(slug+'.')||k.startsWith(slug+'-')||k.startsWith(slug+'_');
+const b=document.createElement('button');b.className='btn sm ghost bk-btn';b.textContent='💾 バックアップ';b.style.marginLeft='6px';ft.appendChild(b);
+b.onclick=async()=>{const keys=Object.keys(localStorage).filter(mine);const r=await dialogOpen('バックアップ',`<p>この端末に保存されている「${esc(document.title.split('｜')[0])}」のデータを、ファイルに書き出したり、書き出したファイルからもどしたりできます。</p><p class="small muted">いま保存されているデータ：${keys.length}件。写真など一部のアプリの画像は入りません。</p>`,[['とじる','ghost',0],['ファイルからもどす','',2],['書き出す','main',1]]);
+ if(r.v===1){const data={};keys.forEach(k=>data[k]=localStorage.getItem(k));const d=new Date();download(`${slug}_バックアップ_${d.getFullYear()}${String(d.getMonth()+1).padStart(2,'0')}${String(d.getDate()).padStart(2,'0')}.json`,JSON.stringify({app:slug,at:d.toISOString(),data}))}
+ if(r.v===2){const f=await pickFile('.json,application/json');if(!f)return;let o;try{o=JSON.parse(f.text)}catch(e){toast('読みこめないファイルです');return}if(!o||!o.data||(o.app&&o.app!==slug)){toast('このアプリのバックアップではありません');return}if(!await confirmBox('いまのデータをバックアップの内容に置きかえます。よろしいですか？','もどす'))return;Object.keys(localStorage).filter(mine).forEach(k=>localStorage.removeItem(k));Object.entries(o.data).forEach(([k,v])=>{if(mine(k))localStorage.setItem(k,v)});location.reload()}}})();
+</script>
+<script>/*ZM ぞえもんのマーク*/(function(){if(document.querySelector('.zm-badge,.zm-foot'))return;const I='data:image/webp;base64,UklGRk4MAABXRUJQVlA4WAoAAAAQAAAAXwAAXwAAQUxQSJ4CAAABCjm2bauN9P+33NwTYO5hVNjcMfMIymMpmEGl1SF3zswQFWVclVn6WgtM0m0I73svIhxIkho3uxBURJJzh0Mv4KgMiXekHTgzPv3gw8JmXtAWPjyYHj9zICHpLbhG2RKSh65NPl9J84G0lee8dsiRQRuDV0ce7TxZz0tmKSOrIDOjlNQnnaOObPlGRolj+9LsRi6SdrMoQ5CZmohszF5qOyb1D1rknntvSk+/+4a7q3S80T2ONW/jg2vf/Va+GVFGJi0T+Xa37YKv13vueTlfaiJN5Pm5Gp1e3cGZ3lGdAz1Y1zUDeXUuzyg1k5Q5dQy1TNs9UXilAZrIxG5qDXrqRR9vA84XNrIkHJvLu9IYVeaMyYh6dbPftGZmbepI0uL1tNRmxeh0hPGNNGZ5w2S0G0MPlVcqCiBXnA6pY1ulIsiWDSWBJ5byQiFElnSIL7iXXa+K3UBoogx+sG8q7woMVTjQpbxcKpJwgHjuW4pEArm0z7O/nemdhDNH+xrl6VgomFD7iA873uQZGiimwffau1Ufmutuj/Hc+ztmeGD8rZ5Ve6+0iEarxm//WFpE83G7r9gLeaGQIlqawPvRMGHUwiM8vJVHTFC2DruQsFOdjTlZmXg+Q4aS7uCGRFRQ9KDjtepq1MXmOCFdXKgYk+fYN5bsX5aIC4ruP5MKNO1MR6DFRKfRMf0AHQ8+5EQGxRbRYZvoMPnvJ/4U/I3wv9f4v0v4v6v4/wv4/2v4/8v4cQV8XPQHxHX4cSl+XI2fF+DnNfB5GX5eiZ4X/wF5PX5dAr6ugl8Xgq9rwdfl8OuK8HVR+Loufl0avq4O3xeA72vA92Xg+0rwfTH4vh58XxK+rwrfF4bva6P35eHPFaCfi4A/14F+LuVPPlcDfy6IVlA4IIoJAAAwJgCdASpgAGAAPmEkj0UkIiEZyjUkQAYEs4BncmxsolgDeEsAv+wDwd71/N3DKxr9bOpf3Xvn8Ah3faBd5u+1/1fQ/65eaj6W/6LwmfvH+69gT+hf3f/o/dH8sGix6n/7/uF/zP+t/8P1uOpL/XFp7+BBE5n9PeAYmIH4LZCtKE199dUD1yODZb9PhS3Qd0HYRjATogY/eZCvX3sWRoaGq1mAJqbjo2zR93KRo7rof4QJeVwypsmbO0Dg1nDlDwtwgOXWmH7ZOaeDsrJC6zgTfr1j/Er3x3UvxGMcVYFPYQBGpeFs9lroQ8pJur/1ZUBRA4tzNAPex3ISav7SwnWUGzYrfj1uYbmeJi5dArSdZA8T5Egp4l0RkNqkp8WhOAPWhsSYejDwLhmxc6AEDBvt3jIkoxcO6umLwAD+/8MKaP/mId36NBGjkcTxJYe8V6tJknlKV4+WZB5ZgagF/0kSqKyWnAVWySb0B18t8nz2wvhvpU9MJJls6gLWxzzihVh11Ar36YC+LpOpRScMttF+D0IVBSrVsFJrutM9+fN+wYeUHf8I+CuGyK28CgskeHZMVvY+6+fcA7JGjmFYofuLd2dq0747lQc64WYnIhVQj63sQRGUUqwtf4FRMkEPsfgieXObpvJTQ9ofpmsxRxGqeotkQV+Dp69pW+fhWnxvqsbo54isQFnS4mgwnXNp3BN7W6MZQ+bU0Txli7JuAqAKfAXDEolxXgFmQPO3aNTpUglAmaEXg2wXror+9+to+QFyqE27oCX3dWELMoPzIHz1bl4HVA3z/EOHNo//EpAHTbs8QpSMy7ZlExUBAquxLypK1jzUyvkZ7Fm6s5gZIzZYMLKvzBtx1Rgx0we110ZF3WL8RSxmWf+Dt9QPB5GVNOx57KXdL671tVpD8WZ6igu2/+xMxqbb0pqN6gpKESFLHMc/79V+EXDMSdf+XwMOeo1Ije+4Ve2R7jl547/+mhy7sFKFH55wXOz58uBoce47OT23ldLJK6d5hucZPtBHk1U0tko8L+UoCVvQSfvcc3zHLlfDyldciqNM1Kazjxfje9rNrgI13MAJOVZPzE4KGSD8UabSXRT/TJZzFNN8+K5GVf/s4cMbFhZr21FO3IbKyeAZhUrmK1Y25VdW+bicacjaBZ+yDjZl/zNnun6jF6Zlpw2zYPsq5ATOj0FNlAHIGbsEU8SWLiFxfdPp7jlKKMfbbGydBK+u/vTcT+AlvaLdTrjcIoz29ViTis3o8WQfFdtJvPA3TRTy0PTcG2aNWV/vjn8AvSKuM75MwrFtP0f8U/oiXSWq44GzQwf6BzU8O3A4XMOGxQJlrJXtzHMzWVpt0FBH4FlFoWgBz99uUxS7kdm3x8ZaGWBwI0II8HOMTSIlZLm4oQN8x3EgvZbgxsOeTZF0aj5d3/0XEwQHo3s5DDFkw/qD2JodGocQAbIiaVAu8PhH1Z6kewu0fDinxHP8RMEv+q6iHNNT8ktYzC+0WdtInsibdDvVTcmSlgdmGvUa1624wDr0lnngYkedJ7ImaRqVjleeb+oJK/YwLT5CNrvNyMyKuWmlOEfKgI9iriuNpclVPYhocaf60hfW+hbjZDPl9QU1gECeyGxrw3EYdRIo4GQFG5irBywEu0IrZO0Zh35hAgue7o/Zt6yJr62NqV/jgi7mLA40SId9kTixsqJAgVJ35l0Jrc1bcZiI6JgJpXmSDWu0ntK0ZYq0qP5z8UFgP8GFEQfViXdL8dWbfpldOR08TQBKobxMRbmZZeUpdbmZusxu4idAnZksosmMaE1avSx0EDvYXS594MDS6bDPTO2EaIgraF1FA0dbYgtXUxV1YKJ03Ffp2V0p+EW7Ium/ePxp+3+bDoMbuSXZhlCN/3hmeKpIqsxvuSTPcALlMBNWER06ahExhrk++QtmiLklvb6f3OMiJUWEtjDNoG/FKgN2N4UFrlgMW4FkONWRsKweMyYyAm+ryEGev33GulID+X3VG0aNnkn8nYrxT/niu3vfB6lfXmbm1/dvuNkmf+G0N6UVo4GxM1NZpV6bduyXo1IAbkk4Nb0SC02HfPj7dWWOkVBBHfVY/8XBwDA+qaW24odHkTCGo0d/wgR+X1Ud5t9+b3NjP0bL9ExWwFXSx0bC+5pS220Jflh8OR0W0Iu7ns2UB3pkDopwfLNWFThcXEDmFwHUdxRJWYk/aIAvQMV3Hbc0cA2YI7OnViYMV/IcPijGtqG8NrWHsb1Qx2GH5xvSeIs73BqtOmq0ux/EWvkPwOC1jdQo/DxnOkDiYbLA8egF2+NvbvjekdGwQS0sPie8GQILCyBJ9g0AYHevTn8nvDzhwXg6ZNYWpFxAix+B+yXENJAN6VrdIqa8iWf0A/M5W78x1fFyhd0Crr5fJPY++ZHoULVCIMA3fqxWIC8qJMHzz26r3bpJISUxmg/X9eHYrhq5KvrM6RKehwSmSKc3h1eKtn1qffyd3uKFtFyQJhYx0UxrTjUnEAILmiLU+o04B6Ub+1tnGcyvSbkO3WOGTYHiOE3rak4nF77Ztvk803Dtff0Ii8XPmeF0/DattmMnP2j33NeOGs291W13OgpF+aFJqZW0Zcm5o1F6fHMuXjgMGdp56xD7Zm1Sstbr063pSC0S98rQr/j0a/KLK5Xl6q23soct7EOQ58wJut6mxKg9G/lsZ0zNE3aBl3gJiFO+FVH8oePoahfxuq2AcLH1XfRv+wxzQViJOxbHt7tDBC3hBr2pO2BeS+5j6p8ZQoD5jt6xSc2fg3DQHu4dpI+buIClflrJQufFJ/+fEJ+6nxyYAAWhr3SedwqbjGOtAVB/emj8px4OP3P5Q1d/v1RN+auYE12FeJf2reuc+OQm9ujWA7JPhXU9xNTA4gPKu5wM4cNBH8YhwJWNslMN5Cc6rqS8aPLCpfEeTG3J6xJn/zCntDPGLVjuDHWiJzkYDqPOGL6Jvnv6tbSiqq4QtOzZBJ9nmzfTLWmiG3V38a/qNn/cwg4LRit/1yqrQSDGJxwZ5OFmxSuS35Je0W0rl17M9J3I3IDLTDTdKTjgHsqwnPrE0Ji/VQ5eYDk7pCDO9U9XjgA3gWL4GOw4L9ajf258u4LyYAE+3FEa7TRkrraUQMF9Xg2lqrSvCe/J3Udn/P7qB2I2ojf7Rng2B7RInC84vHYO8NWkD7gs/30ClxPfk9jI+Vu8u5VEGK18F0qvzpsDVCE+bSkRj/5eLW3AyBVY2iCf+IeAMsu95zkqYK55T3zamAA=';const st=document.createElement('style');st.textContent='.zm-badge{margin-left:auto;display:inline-flex;align-items:center;gap:6px;padding:2px 10px 2px 2px;border:1px solid #e7e5e4;border-radius:999px;background:#fff;color:#57534e;font-size:12px;font-weight:700;white-space:nowrap;line-height:1}.zm-badge img{width:28px;height:28px;border-radius:50%;border:1px solid #d6d3d1;display:block}.zm-foot{margin-top:12px;display:flex;align-items:center;justify-content:center;gap:6px;font-size:12px;color:#78716c}.zm-foot img{width:22px;height:22px;border-radius:50%;border:1px solid #d6d3d1;display:block}@media print{.zm-badge,.zm-foot{display:none!important}}';document.head.appendChild(st);const h=document.querySelector('header.top');if(h){const b=document.createElement('span');b.className='zm-badge';b.title='ぞえもんの先生アプリ';b.innerHTML='<img src="'+I+'" alt="ぞえもん">ぞえもん';h.appendChild(b)}const f=document.querySelector('footer');if(f){const d=document.createElement('div');d.className='zm-foot';d.innerHTML='<img src="'+I+'" alt=""><span>ぞえもんの先生アプリ　© 2026 zoemon-lab</span>';f.appendChild(d)}})();/*/ZM*/</script>
+</body>
+</html>
