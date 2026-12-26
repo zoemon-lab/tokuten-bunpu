@@ -1,0 +1,27 @@
+{
+  "name": "トクテンブンプ｜得点の分布と統計",
+  "short_name": "トクテンブンプ",
+  "description": "クラスごとに点を貼りつけ（1行1人、空欄・欠は除く）。平均・中央値・最頻値・範囲・標準偏差・四分位（第1・第3四分位、教科書と同じ「半分に分けて中央値」の方法）・四分位範囲・満点比の平均を計算。階級の幅を選んで度数分布表（度数・相対度数・累",
+  "id": "/tokuten-bunpu/",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f4f6f8",
+  "theme_color": "#0369a1",
+  "lang": "ja",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
